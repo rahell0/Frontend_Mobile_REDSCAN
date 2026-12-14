@@ -1,9 +1,11 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'api_service.dart';
 
 class MenuService {
-  static const String baseUrl = 'http://localhost:5000/api';
+  // Menggunakan alamat backend dari ApiService
+  static String get baseUrl => ApiService.baseUrl;
 
   // ALAMAT SERVER BACKEND TANPA /api
   static String get serverUrl {
@@ -28,8 +30,7 @@ class MenuService {
       return path;
     }
 
-    // Jika berupa path dari backend, misalnya:
-    // /uploads/menu-123.jpg
+    // Jika berupa path dari backend
     if (path.startsWith('/')) {
       return '$serverUrl$path';
     }

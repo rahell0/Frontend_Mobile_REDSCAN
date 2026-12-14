@@ -1,18 +1,19 @@
+
 import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import 'menu_service.dart';
+import 'api_service.dart';
 
 class AiService {
-  // Mengirim pesan ke backend dan menerima jawaban secara streaming.
+  // Mengirim pesan ke backend Railway dan menerima jawaban streaming.
   static Stream<String> kirimPesan({
     required List<Map<String, String>> messages,
   }) async* {
     final url = Uri.parse(
-      '${MenuService.baseUrl}/ai/chat',
+      '${ApiService.baseUrl}/ai/chat',
     );
 
     final client = http.Client();
@@ -33,7 +34,6 @@ class AiService {
         'messages': messages,
       });
 
-      // Mengirim request ke backend.
       final response = await client
           .send(request)
           .timeout(const Duration(seconds: 120));
@@ -41,7 +41,6 @@ class AiService {
       debugPrint('Status HTTP: ${response.statusCode}');
       debugPrint('Content-Type: ${response.headers['content-type']}');
 
-      // Memeriksa status respons backend.
       if (response.statusCode != 200) {
         final errorBody = await response.stream.bytesToString();
 
@@ -70,14 +69,11 @@ class AiService {
 
       bool menerimaJawaban = false;
 
-      // Membaca respons NDJSON baris demi baris.
       await for (final baris in response.stream
           .transform(utf8.decoder)
           .transform(const LineSplitter())
           .timeout(const Duration(seconds: 120))) {
-        if (baris.trim().isEmpty) {
-          continue;
-        }
+        if (baris.trim().isEmpty) continue;
 
         debugPrint('[AI STREAM] $baris');
 
@@ -97,26 +93,19 @@ class AiService {
           );
         }
 
-        // Jika backend mengirim pesan error.
         if (hasil['error'] != null) {
-          throw Exception(
-            hasil['error'].toString(),
-          );
+          throw Exception(hasil['error'].toString());
         }
 
-        // Mengambil potongan teks jawaban Gemini.
         if (hasil['chunk'] != null) {
           final String potongan = hasil['chunk'].toString();
 
           if (potongan.isNotEmpty) {
             menerimaJawaban = true;
-
-            // Mengirim potongan teks ke chatbot_screen.dart.
             yield potongan;
           }
         }
 
-        // Jika backend sudah selesai menghasilkan jawaban.
         if (hasil['done'] == true) {
           debugPrint('[AI STREAM] Jawaban selesai.');
           break;
@@ -134,7 +123,6 @@ class AiService {
     } catch (e) {
       debugPrint('ERROR AI SERVICE: $e');
       debugPrint('================================');
-
       rethrow;
     } finally {
       client.close();

@@ -1,5 +1,6 @@
+
 import 'package:flutter/material.dart';
-import 'screens/pesanan_screen.dart';
+import 'screens/scan_qr_screen.dart';
 
 void main() {
   runApp(const REDScanApp());
@@ -21,7 +22,7 @@ class REDScanApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const PesananScreen(),
+      home: const ScanQrScreen(),
     );
   }
 }
